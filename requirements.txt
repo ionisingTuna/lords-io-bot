@@ -1,0 +1,2 @@
+-r requirements-offline.txt
+PyAutoGUI>=0.9.54,<0.10
