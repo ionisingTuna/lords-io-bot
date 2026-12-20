@@ -1,18 +1,45 @@
 # lords-io-bot
 
-A Python desktop screen-matching helper. It can match resources and UI prompts in a desktop game. It does not log into an account, call game APIs, or run as a server. Screen matching is read-only unless you explicitly enable mouse input.
+A Python template-matching helper for the original Lordzio project. Start with the offline demo: it checks whether a reference crop appears in an image. It needs no game, account, artwork, graphical desktop or mouse access.
 
-## Setup
+## Try it offline
 
-Use Python 3.10 or later and a graphical desktop supported by PyAutoGUI. On Debian or Ubuntu, use X11 and install `python3-tk` and `scrot`. On macOS you may need to grant Screen Recording and, for mouse control, Accessibility permission.
+Use Python 3.10 or later and run these commands from the repository directory:
 
 ```sh
 python -m venv .venv
-# Activate .venv for your shell first.
-python -m pip install -r requirements.txt
 ```
 
-No game artwork is bundled. For a session where you have permission to automate, prepare your own reference PNGs for these UI elements at the same display scale you use for the test. Put them in the ignored `templates/` directory beside `bot.py` or specify a local directory with `--templates`.
+Activate the environment (`source .venv/bin/activate` on bash/zsh, or `.venv\Scripts\Activate.ps1` in PowerShell), then run:
+
+```sh
+python -m pip install -r requirements-offline.txt
+python offline_match.py demo
+```
+
+The demo prints `Present fixture: matched at (57, 39), score 1.000` and `Absent fixture: no match`. It generates both images locally and does not capture your screen.
+
+To check an image you already saved:
+
+```sh
+python offline_match.py scan screenshot.png "reference crop.png"
+```
+
+Use an opaque, distinctive crop at the same pixel scale as the screenshot. Do not resize either image between capture and comparison. The coordinates are the centre of the best match in screenshot pixels. `no match` is a valid result; missing, unreadable, oversized or solid-colour templates give an error. The matcher does not handle scale changes or rotation. Keep personal screenshots and templates out of the repository.
+
+## Run the tests
+
+```sh
+python -m unittest discover -v
+```
+
+The offline CLI tests use generated images. The desktop tests use a fake input device. Neither needs a graphical session, accesses the game, or moves the mouse.
+
+## Optional desktop check
+
+The legacy desktop helper checks the entire primary screen and does not know which window is active. Desktop capture depends on the OS and display configuration. Testing the offline demo does not validate screen permissions, display scaling or the current game's artwork.
+
+Install the desktop extras with `python -m pip install -r requirements.txt`. On Debian or Ubuntu use X11 and install `python3-tk` and `scrot`. On macOS, grant Screen Recording access if requested. No game artwork is bundled. For a local test you control, use your own template crops from the same display scale. The `templates/` folder next to `bot.py` is ignored by Git.
 
 | UI element | File |
 | --- | --- |
@@ -21,12 +48,4 @@ No game artwork is bundled. For a session where you have permission to automate,
 | Respawn and out-of-bounds prompts | `respawn.png`, `out_of_bounds.png` |
 | Player appearance variants | `player_1.png`, `player_2.png`, `player_3.png` |
 
-Run `python bot.py` to scan once without sending mouse input. The script checks the entire primary screen and cannot tell which window is active. Close unrelated windows. Only enable `--control` in a local or otherwise permitted test session. Use `--steps` to limit the run and Ctrl+C or a screen corner to stop. The current live game UI has not been tested.
-
-## Offline tests
-
-```sh
-python -m unittest -v test_bot
-```
-
-These tests use a fake desktop and do not require screen access or send mouse input.
+First check your crops with `offline_match.py scan` against a saved screenshot. If that works, use `python bot.py --steps 1 --templates templates` with just your local test window on the primary screen. This scans once and does not move or click the mouse. Keep mouse control off for verification. Real game compatibility is not verified.

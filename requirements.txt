@@ -1,3 +1,2 @@
+-r requirements-offline.txt
 PyAutoGUI>=0.9.54,<0.10
-Pillow>=10,<13
-opencv-python>=4.8,<5
