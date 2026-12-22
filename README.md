@@ -31,9 +31,11 @@ Use an opaque, distinctive crop at the same pixel scale as the screenshot. Do no
 
 ```sh
 python -m unittest discover -v
+python -m pip install -r requirements-dev.txt
+python -m mypy
 ```
 
-The offline CLI tests use generated images. The desktop tests use a fake input device. Neither needs a graphical session, accesses the game, or moves the mouse.
+The offline CLI tests use generated images. The desktop tests use a fake input device. Neither needs a graphical session, accesses the game, or moves the mouse. CI runs both checks on Python 3.10 and 3.14.
 
 ## Optional desktop check
 
@@ -49,3 +51,7 @@ Install the desktop extras with `python -m pip install -r requirements.txt`. On 
 | Player appearance variants | `player_1.png`, `player_2.png`, `player_3.png` |
 
 First check your crops with `offline_match.py scan` against a saved screenshot. If that works, use `python bot.py --steps 1 --templates templates` with just your local test window on the primary screen. This scans once and does not move or click the mouse. Keep mouse control off for verification. Real game compatibility is not verified.
+
+## License
+
+The repository code and docs are [MIT-licensed](LICENSE). Game artwork is not included.

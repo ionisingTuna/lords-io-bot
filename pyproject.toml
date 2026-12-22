@@ -1,0 +1,8 @@
+[tool.mypy]
+files = ["bot.py", "offline_match.py"]
+strict = true
+
+# The optional desktop package does not ship type information.
+[[tool.mypy.overrides]]
+module = "pyautogui"
+ignore_missing_imports = true

@@ -1,9 +1,13 @@
 """Desktop screen matching for the original Lordzio game helper."""
 
+from __future__ import annotations
+
 import argparse
+from collections.abc import Sequence
 from pathlib import Path
 import sys
 import time
+from typing import Literal, Protocol
 
 
 ASSETS = Path(__file__).resolve().with_name("templates")
@@ -14,13 +18,30 @@ REQUIRED_TEMPLATES = (*PLAYER_TEMPLATES, 'respawn.png', 'out_of_bounds.png',
                       'soldier_menu_1.png')
 
 
+Point = tuple[int, int]
+MouseButton = Literal['left', 'right', 'middle']
+
+
+class DesktopGUI(Protocol):
+    @property
+    def ImageNotFoundException(self) -> type[Exception]: ...
+
+    def locateCenterOnScreen(self, path: str, /, *, confidence: float) -> Point | None: ...
+
+    def onScreen(self, x: int, y: int, /) -> bool: ...
+
+    def moveTo(self, x: int, y: int, /) -> None: ...
+
+    def click(self, *, button: MouseButton, clicks: int) -> None: ...
+
+
 class Desktop:
-    def __init__(self, gui, control=False, templates=ASSETS):
+    def __init__(self, gui: DesktopGUI, control: bool = False, templates: Path = ASSETS) -> None:
         self.gui = gui
         self.control = control
         self.templates = templates
 
-    def locate(self, template):
+    def locate(self, template: str) -> Point | None:
         try:
             point = self.gui.locateCenterOnScreen(
                 str(self.templates / template), confidence=CONFIDENCE
@@ -31,31 +52,33 @@ class Desktop:
             print(f'Matched {template} at {tuple(point)}.')
         return point
 
-    def move(self, point):
+    def move(self, point: Point | None) -> bool:
         if point is None or not self.gui.onScreen(*point):
             return False
         if self.control:
             self.gui.moveTo(*point)
         return True
 
-    def click(self, *, button='left', clicks=1):
+    def click(self, *, button: MouseButton = 'left', clicks: int = 1) -> None:
         if self.control:
             self.gui.click(button=button, clicks=clicks)
 
-    def click_at(self, point, **kwargs):
+    def click_at(
+        self, point: Point | None, *, button: MouseButton = 'left', clicks: int = 1
+    ) -> bool:
         if self.move(point):
-            self.click(**kwargs)
+            self.click(button=button, clicks=clicks)
             return True
         return False
 
 
 class Bot:
-    def __init__(self, desktop):
+    def __init__(self, desktop: Desktop) -> None:
         self.desktop = desktop
         self.iteration = 0
-        self.last_heading = None
+        self.last_heading: Point | None = None
 
-    def step(self):
+    def step(self) -> None:
         self.iteration += 1
         desktop = self.desktop
         desktop.click_at(desktop.locate('respawn.png'))
@@ -91,7 +114,7 @@ class Bot:
             desktop.click_at(coin, button='right')
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--control', action='store_true', help='Allow real mouse input.')
     parser.add_argument('--steps', type=int, help='Stop after this many iterations.')
@@ -100,7 +123,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.steps is not None and args.steps < 1:
         parser.error('--steps must be at least 1')
-    templates = args.templates.expanduser().resolve()
+    template_path: Path = args.templates
+    templates = template_path.expanduser().resolve()
     missing = [name for name in REQUIRED_TEMPLATES if not (templates / name).is_file()]
     if missing:
         parser.error('missing template images: ' + ', '.join(missing) +
@@ -118,7 +142,8 @@ def main(argv=None):
         parser.exit(1, f'PyAutoGUI needs a supported graphical desktop: {exc}\n')
 
     pyautogui.FAILSAFE = True
-    steps = args.steps if args.steps is not None else (None if args.control else 1)
+    requested_steps: int | None = args.steps
+    steps = requested_steps if requested_steps is not None else (None if args.control else 1)
     bot = Bot(Desktop(pyautogui, control=args.control, templates=templates))
     if args.control:
         print('Mouse control starts in 3 seconds. Ctrl+C or a screen corner stops it.', flush=True)
