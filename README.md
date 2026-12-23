@@ -1,5 +1,11 @@
 # lords-io-bot
 
+[Watch the 8 second promo](promo/promo.mp4)
+
+![Synthetic screenshot of the lords-io-bot offline demo output](screenshots/offline-demo.png)
+
+![Synthetic diagram of lords-io-bot template matching with fictional shapes](screenshots/template-scan.png)
+
 A Python template-matching helper for the original Lordzio project. Start with the offline demo: it checks whether a reference crop appears in an image. It needs no game, account, artwork, graphical desktop or mouse access.
 
 ## Try it offline
