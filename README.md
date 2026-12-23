@@ -55,3 +55,24 @@ First check your crops with `offline_match.py scan` against a saved screenshot. 
 ## License
 
 The repository code and docs are [MIT-licensed](LICENSE). Game artwork is not included.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Offline: generated demo or saved image and crop"] --> B["offline_match.py: compare the template with the image"]
+    B --> C["Report the detection result"]
+    D["Optional desktop integration in bot.py"] --> E["Read a local screen image and inspect templates"]
+    F["Tests: generated images and fake input device"] --> B
+    F --> E
+```
+
+## Local setup
+
+```mermaid
+flowchart TD
+    A["Python 3.10 or newer in a virtual environment"] --> B["Install requirements-offline.txt"]
+    B --> C["python offline_match.py demo"]
+    B --> D["Install development requirements for all checks"]
+    D --> E["python -m unittest discover -v and python -m mypy"]
+```
