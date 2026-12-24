@@ -35,6 +35,29 @@ python offline_match.py scan screenshot.png "reference crop.png"
 
 Use an opaque, distinctive crop at the same pixel scale as the screenshot. Do not resize either image between capture and comparison. The coordinates are the centre of the best match in screenshot pixels. `no match` is a valid result; missing, unreadable, oversized or solid-colour templates give an error. The matcher does not handle scale changes or rotation. Keep personal screenshots and templates out of the repository.
 
+## Verify your own crops offline
+
+Use PNG screenshots you captured manually at the same browser zoom and display
+scale. Pick three different frames: one to crop from, one in which the same
+target is visible, and one with similar scenery but no target. This avoids
+mistaking a match against its source image for reliable detection.
+
+```sh
+python calibrate.py crop capture.png coin_1.png 100 80 24 20
+python calibrate.py check coin_1.png --present 272,136=coin-visible.png --absent no-coin.png
+```
+
+Replace the example coordinates with your crop rectangle and the expected centre
+in the check screenshot. Add more `--present X,Y=FILE` and `--absent FILE` cases
+for different backgrounds. `check` prints the best score and centre for each
+frame, and exits nonzero if it misses the expected centre or detects a false
+positive. Keep screenshots and artwork local. These commands never open a game,
+capture a screen or send input. Template matching does not resize or rotate crops.
+
+The official browser game displayed its hero screen during verification, but a
+playable session and the current gameplay artwork were not confirmed. Do not use
+the legacy mouse helper against a public multiplayer match.
+
 ## Run the tests
 
 ```sh
