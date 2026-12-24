@@ -1,5 +1,7 @@
 # lords-io-bot
 
+https://github.com/user-attachments/assets/3858f438-0773-4040-97ec-c1a5d871a933
+
 [Watch the 8 second promo](promo/promo.mp4)
 
 ![Synthetic screenshot of the lords-io-bot offline demo output](screenshots/offline-demo.png)
